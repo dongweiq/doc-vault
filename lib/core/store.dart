@@ -107,10 +107,14 @@ class AppStore extends ChangeNotifier {
   String get dbFilePath => p.join(dataDirPath, 'db.json');
   String get vaultFilePath => p.join(dataDirPath, 'vault.json');
 
+  /// 绿色便携模式的数据目录：放在 exe 同级的 docvault-data 下。
+  /// 不能命名为 data：Flutter Windows 产物本身用 exeDir\data 存放 flutter_assets、icudtl.dat 等。
+  String get portableDir => p.join(exeDir, 'docvault-data');
+
   bool get isPortable =>
       Platform.isWindows &&
       exeDir.isNotEmpty &&
-      p.equals(p.normalize(dataDirPath), p.normalize(p.join(exeDir, 'data')));
+      p.equals(p.normalize(dataDirPath), p.normalize(portableDir));
 
   AppSettings get settings => db.settings;
   List<DocItem> get documents => db.documents;
@@ -133,7 +137,7 @@ class AppStore extends ChangeNotifier {
 
       String? chosen;
       if (Platform.isWindows && exeDir.isNotEmpty) {
-        final portable = Directory(p.join(exeDir, 'data'));
+        final portable = Directory(portableDir);
         if (portable.existsSync()) chosen = portable.path;
       }
       chosen ??= _readCustomDir();

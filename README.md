@@ -87,9 +87,10 @@
 
 ## 下载
 
-- 安装包见 [Releases](https://github.com/dongweiq/doc-vault/releases/latest)：`app-release.apk`（Android，约 23 MB），直接安装即可使用。
+- 安装包见 [Releases](https://github.com/dongweiq/doc-vault/releases/latest)：
+  - **Android**：`app-release.apk`（约 23 MB），直接安装即可使用。
+  - **Windows 桌面版（64 位）**：`doc-vault-windows-x64-v1.1.0.zip`（约 10 MB），解压后双击 `doc_vault.exe` 即可运行，无需安装。
 - 也可以克隆仓库后自行构建，见下方「测试与构建」。
-- Windows 桌面版暂未在 Release 中附带打包文件（构建机缺少 Windows SDK，详见「已知限制」）；仓库已包含完整的 `windows/` 工程与 `app_icon.ico`，装好 SDK 后可直接 `flutter build windows`。
 
 ## 目录结构
 
@@ -121,7 +122,8 @@ screenshots/                测试生成的界面截图（00–19 桌面版与�
 
 ## 数据存放位置
 
-- **Windows 桌面**：默认 `%APPDATA%\com.docvault\doc_vault\data`；若程序 exe 同目录存在 `data\` 文件夹，或设置里启用「绿色便携模式」，则使用 `exeDir\data`（可整体拷到 U 盘）。自定义目录记录在 `%APPDATA%\com.docvault\doc_vault\config.json`。
+- **Windows 桌面**：默认 `%APPDATA%\com.docvault\DocVault\data`；若程序 exe 同目录存在 `docvault-data\` 文件夹，或设置里启用「绿色便携模式」，则使用 `exeDir\docvault-data`（可整体拷到 U 盘）。自定义目录记录在 `%APPDATA%\com.docvault\DocVault\config.json`。
+  - 注意：`exeDir\data\` 是 Flutter 运行时的资源目录（`flutter_assets`、`icudtl.dat` 等），不是用户数据目录，请勿删除或与用户数据混放。
 - **Android**：应用私有目录 `/data/user/0/com.docvault.doc_vault/files/data`，卸载应用即删除。
 - 数据目录内容：`db.json`（证件/材料包/提醒/应急卡，**明文**）、`vault.json`（密码库，加密）、`files/<docId|pkgId|itemId>/<fid>__<文件名>`（附件副本）、`exports/`（打包的 ZIP 与备份）。
 
@@ -163,7 +165,7 @@ flutter build windows
 ## 已知限制与注意事项
 
 - 没有系统级推送通知 / 开机自启：提醒只在打开应用时于总览和提醒页显示。
-- Windows 桌面版未在当前 Release 中提供：构建机安装了 VS2019 Build Tools（MSVC + CMake），但缺少 Windows 10/11 SDK 的头文件与库（如 `kernel32.lib`），且没有管理员权限安装；代码与 `windows/` 工程是完整的，安装「使用 C++ 的桌面开发」工作负载 / Windows SDK 后执行 `flutter build windows` 即可产出 `build\windows\x64\runner\Release\doc_vault.exe`。
+- Windows 桌面版当前包使用 VS2019 Build Tools（MSVC 14.29）+ Windows SDK 10.0.19041 构建，仅提供 x64；默认窗口会按屏幕可用区域自动缩小并居中。
 - Android 上「另存为」没有系统文件保存对话框，导出会写入应用 `exports/` 目录并在提示里显示路径；「引用本地文件」退化为复制副本。
 - 主密码派生密钥在 UI 线程同步执行（桌面约 0.5 秒），期间界面短暂停顿。
 - 单个附件上限 80 MB；附件在应用内为文件卡片，不内嵌预览 PDF / 图片本体。

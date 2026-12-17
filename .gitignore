@@ -44,3 +44,11 @@ app.*.map.json
 
 # 预览/临时文件
 *.miora
+
+# 本机临时脚本与日志
+tool/install_windows_sdk.*
+tool/sdk_install.*
+tool/_elev_test.txt
+
+# 发布产物
+dist/

@@ -71,7 +71,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       toast(context, '绿色便携模式仅适用于 Windows 桌面版');
       return;
     }
-    final target = p.join(store.exeDir, 'data');
+    final target = store.portableDir;
     if (p.equals(p.normalize(target), p.normalize(store.dataDirPath))) {
       toast(context, '当前已经是便携模式');
       return;
@@ -79,7 +79,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final ok = await confirmDialog(
       context,
       title: '启用绿色便携模式？',
-      message: '数据会复制到程序旁边的 data 文件夹：\n$target\n\n'
+      message: '数据会复制到程序旁边的 docvault-data 文件夹：\n$target\n\n'
           '以后把整个程序文件夹拷进 U 盘或别的电脑就能直接带着走；如果程序放在 Program Files 里可能没有写入权限，建议放在 E 盘或 U 盘等可写位置。',
       confirmText: '启用便携模式',
     );
@@ -230,7 +230,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final warnOptions = {15, 30, 60, 90, store.settings.warnDays}.toList()..sort();
     final dirMode = store.isPortable
-        ? '绿色便携模式（程序旁的 data 文件夹）'
+        ? '绿色便携模式（程序旁的 docvault-data 文件夹）'
         : (p.equals(p.normalize(store.dataDirPath), p.normalize(p.join(store.supportDir, 'data')))
             ? '默认应用数据目录'
             : '自定义数据目录');
@@ -409,8 +409,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                           const SizedBox(height: 5),
                           const Text(
-                            '数据放进程序旁边的 data 文件夹，整个文件夹拷到 U 盘就能带走；'
-                            'C 盘默认目录不落任何数据。如果程序旁的 data 文件夹存在，启动时会自动识别。',
+                            '数据放进程序旁边的 docvault-data 文件夹，整个文件夹拷到 U 盘就能带走；'
+                            'C 盘默认目录不落任何数据。如果程序旁的 docvault-data 文件夹存在，启动时会自动识别。',
                             style: TextStyle(fontSize: 12.5, color: AppColors.sub, height: 1.6),
                           ),
                           const SizedBox(height: 10),
