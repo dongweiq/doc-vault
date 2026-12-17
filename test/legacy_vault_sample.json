@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "kdf": {
+    "name": "scrypt",
+    "N": 16384,
+    "r": 8,
+    "p": 1,
+    "salt": "00112233445566778899aabbccddeeff"
+  },
+  "check": {
+    "iv": "5e6f4eb4fb4db615bf9810ac",
+    "tag": "9b710b4e8fb3a509543601c95ef0b28c",
+    "data": "65331532bf526153645f41a90ddb310180d4e1e2aca64665125aa262e5"
+  },
+  "items": [
+    {
+      "id": "s_node1",
+      "createdAt": "2026-12-16T10:00:00.000Z",
+      "updatedAt": "2026-12-16T10:00:00.000Z",
+      "iv": "c926c38ab9fb689340fd5736",
+      "tag": "935335b01740216764ea4d6aafac13c4",
+      "data": "d8b9a75ed464f81b4fd6de74fc06b748d68c52886ec4ce5016a69c392814f20060e93b09d342e36e8a1f2febe212a2a0ba38a998e9f37adb5f9a2ee27f78f2b6b5a1c2993a42dd2e4454c8a74c082e49d6ce402b128bf69dd1fcb026c92bfba0d1fee9e0c68ed4b24b2644bbe130f13c7ab0d53f96f3b56abefcc71f4bfb31f6f7f8365bc0d90f1005e4349045c2bf8f671fe8df3c64d535f3b9ceb4"
+    }
+  ],
+  "createdAt": "2026-12-16T10:00:00.000Z"
+}

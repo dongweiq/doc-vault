@@ -1,0 +1,29 @@
+name: doc_vault
+description: "证件与材料档案管家：离线证件库、材料包、密码库、提醒与应急卡。"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  path_provider: ^2.1.4
+  path: ^1.9.0
+  archive: ^3.6.1
+  pointycastle: ^3.9.1
+  file_selector: ^1.0.3
+  open_filex: ^4.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  path_provider_platform_interface: ^2.1.2
+
+flutter:
+  uses-material-design: true
