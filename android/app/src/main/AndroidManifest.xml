@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 仅用于「关于」页内嵌 WebView 主动打开作者网站；核心功能完全离线 -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="证件档案管家"
         android:name="${applicationName}"

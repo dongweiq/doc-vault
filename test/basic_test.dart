@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:doc_vault/core/crypto.dart';
 import 'package:doc_vault/core/models.dart';
+import 'package:doc_vault/core/about_info.dart';
 import 'package:doc_vault/core/util.dart';
 import 'package:doc_vault/core/vault_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -331,5 +332,15 @@ void main() {
       final bytes = Uint8List.fromList([0x50, 0x4b, 0x05, 0x06, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
       expect(bytes.sublist(0, 2), [0x50, 0x4b]);
     });
+  });
+
+  test('开源与作者宣传信息常量', () {
+    expect(kAppVersion, '1.2.0');
+    expect(kRepoUrl, 'https://github.com/dongweiq/doc-vault');
+    expect(kAuthorSite, 'https://honghe.cool');
+    expect(kAiShopUrl, 'https://shop.honghe.cool');
+    expect(kOfficialAccount, '北漂小码哥');
+    expect(kVideoChannel, '小码哥北漂');
+    expect(kAuthorWechat, 'dongweiqqq');
   });
 }

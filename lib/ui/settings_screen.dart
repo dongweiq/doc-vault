@@ -1,12 +1,15 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
+import '../core/about_info.dart';
 import '../core/store.dart';
 import '../core/util.dart';
 import 'file_actions.dart';
 import 'theme.dart';
+import 'webview_screen.dart';
 import 'widgets.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -528,24 +531,118 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SectionHeader('关于'),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
                   Row(
                     children: [
-                      Icon(Icons.verified_user_outlined, size: 18, color: AppColors.primary),
-                      const SizedBox(width: 8),
-                      const Text('证件与材料档案管家  1.1.0',
-                          style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.ink)),
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          gradient: AppColors.gradient,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(Icons.verified_user_outlined,
+                            size: 21, color: Colors.white),
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(kAppName,
+                                style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.ink)),
+                            SizedBox(height: 3),
+                            Text('版本 v$kAppVersion · 免费开源 · 离线运行',
+                                style: TextStyle(
+                                    fontSize: 12, color: AppColors.sub)),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 12),
                   const Text(
-                    '离线运行：程序不会发起任何网络请求，也没有统计与账号系统。'
+                    '离线运行：证件、材料包、密码库等数据只存在本机，不会自动上传或同步，也没有统计与账号系统。'
+                    '只有你主动点击下方网址时，才会在内嵌网页窗口里加载对应网站。'
                     '密码库使用 scrypt 派生密钥、每条账号单独 AES-256-GCM 加密；'
                     '主密码不落盘，忘记后无法找回。',
-                    style: TextStyle(fontSize: 12.5, color: AppColors.sub, height: 1.6),
+                    style: TextStyle(
+                        fontSize: 12.5, color: AppColors.sub, height: 1.6),
+                  ),
+                  const SizedBox(height: 14),
+                  const Divider(height: 1, color: AppColors.line),
+                  const SizedBox(height: 14),
+                  const Text('开源仓库',
+                      style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.ink)),
+                  const SizedBox(height: 6),
+                  _AboutLinkRow(
+                    icon: Icons.code,
+                    label: 'GitHub',
+                    value: kRepoLabel,
+                    url: kRepoUrl,
+                    copyText: kRepoUrl,
+                    dataDir: store.supportDir,
+                  ),
+                  const SizedBox(height: 12),
+                  const Divider(height: 1, color: AppColors.line),
+                  const SizedBox(height: 14),
+                  const Text('关于作者 · 关注我',
+                      style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.ink)),
+                  const SizedBox(height: 5),
+                  const Text(
+                    '如果这个项目帮到了你，欢迎逛逛我的网站、关注公众号与视频号，'
+                    '或把项目分享给需要的朋友。点击蓝色网址会在应用内网页窗口直接打开。',
+                    style: TextStyle(
+                        fontSize: 12, color: AppColors.sub, height: 1.55),
+                  ),
+                  const SizedBox(height: 8),
+                  _AboutLinkRow(
+                    icon: Icons.language_outlined,
+                    label: '个人网站',
+                    value: kAuthorSiteLabel,
+                    url: kAuthorSite,
+                    copyText: kAuthorSite,
+                    dataDir: store.supportDir,
+                  ),
+                  _AboutLinkRow(
+                    icon: Icons.shopping_bag_outlined,
+                    label: 'AI 订阅站',
+                    value: kAiShopLabel,
+                    url: kAiShopUrl,
+                    copyText: kAiShopUrl,
+                    dataDir: store.supportDir,
+                  ),
+                  const _AboutLinkRow(
+                    icon: Icons.campaign_outlined,
+                    label: '微信公众号',
+                    value: kOfficialAccount,
+                    copyText: kOfficialAccount,
+                  ),
+                  const _AboutLinkRow(
+                    icon: Icons.play_circle_outline,
+                    label: '视频号',
+                    value: kVideoChannel,
+                    copyText: kVideoChannel,
+                  ),
+                  const _AboutLinkRow(
+                    icon: Icons.chat_bubble_outline,
+                    label: '个人微信',
+                    value: kAuthorWechat,
+                    copyText: kAuthorWechat,
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    '作者 dongweiq · 欢迎提 Issue 与 PR',
+                    style: TextStyle(fontSize: 11.5, color: AppColors.faint),
                   ),
                 ],
               ),
@@ -608,6 +705,110 @@ class _ThemeSwatch extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _AboutLinkRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+
+  /// 可点击后用系统浏览器打开的地址；为空时仅展示与复制。
+  final String? url;
+
+  /// 点击复制按钮时写入剪贴板的内容，默认用 url 或 value。
+  final String? copyText;
+
+  /// 应用数据目录（Windows 下内置网页窗口的 WebView2 用户数据放在这里）。
+  final String dataDir;
+
+  const _AboutLinkRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.url,
+    this.copyText,
+    this.dataDir = '',
+  });
+
+  Future<void> _copy(BuildContext context) async {
+    final text = copyText ?? url ?? value;
+    await Clipboard.setData(ClipboardData(text: text));
+    if (context.mounted) toast(context, '已复制$label：$text');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final openable = url != null;
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
+      child: Row(
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: AppColors.primarySoft,
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Icon(icon, size: 17, color: AppColors.primary),
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label,
+                    style: const TextStyle(
+                        fontSize: 11.5,
+                        color: AppColors.sub,
+                        fontWeight: FontWeight.w500)),
+                const SizedBox(height: 2),
+                Text(
+                  value,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: openable ? AppColors.primary : AppColors.ink,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (openable)
+            const Padding(
+              padding: EdgeInsets.only(left: 6),
+              child: Icon(Icons.open_in_new, size: 15, color: AppColors.sub),
+            ),
+          IconButton(
+            onPressed: () => _copy(context),
+            tooltip: '复制$label',
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+            icon: const Icon(Icons.copy_outlined,
+                size: 16, color: AppColors.sub),
+          ),
+        ],
+      ),
+    );
+    if (!openable) return row;
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        onTap: () => openInAppWebView(
+          context,
+          title: label,
+          url: url!,
+          dataDir: dataDir,
+        ),
+        borderRadius: BorderRadius.circular(10),
+        child: row,
       ),
     );
   }

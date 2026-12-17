@@ -1,7 +1,7 @@
 name: doc_vault
 description: "证件与材料档案管家：离线证件库、材料包、密码库、提醒与应急卡。"
 publish_to: 'none'
-version: 1.1.0+2
+version: 1.2.0+3
 
 environment:
   sdk: ^3.5.4
@@ -18,6 +18,8 @@ dependencies:
   pointycastle: ^3.9.1
   file_selector: ^1.0.3
   open_filex: ^4.5.0
+  webview_flutter: 4.10.0
+  desktop_webview_window: ^0.3.2
 
 dev_dependencies:
   flutter_test:

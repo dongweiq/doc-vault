@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/about_info.dart';
 import '../core/store.dart';
 import 'documents_screen.dart';
 import 'emergency_screen.dart';
@@ -212,13 +213,13 @@ class _Sidebar extends StatelessWidget {
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 22, 16, 18),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(20, 22, 16, 18),
           child: Row(
             children: [
-              const BrandMark(size: 40),
-              const SizedBox(width: 12),
-              const Expanded(
+              BrandMark(size: 40),
+              SizedBox(width: 12),
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -309,11 +310,17 @@ class _Sidebar extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                               color: Colors.white)),
                       const SizedBox(height: 2),
-                      Text('不联网、不同步 · v1.1.0',
+                      Text('数据不离机 · v$kAppVersion',
                           style: TextStyle(
                               fontSize: 10.5,
                               color: Colors.white.withOpacity(0.8),
                               height: 1.4)),
+                      const SizedBox(height: 3),
+                      Text('作者 $kAuthorSiteLabel\n公众号：$kOfficialAccount',
+                          style: TextStyle(
+                              fontSize: 10,
+                              color: Colors.white.withOpacity(0.75),
+                              height: 1.5)),
                     ],
                   ),
                 ),

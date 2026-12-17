@@ -28,6 +28,34 @@ Future<void> _loadFont(String family, String path) async {
   await loader.load();
 }
 
+/// 截图用固定临时目录：避免随机后缀出现在「数据存储位置」截图里导致 golden 漂移。
+Directory _fixedTemp(String tag) {
+  final dir = Directory(
+      '${Directory.systemTemp.path}${Platform.pathSeparator}doc_vault_shot_$tag');
+  if (dir.existsSync()) dir.deleteSync(recursive: true);
+  dir.createSync(recursive: true);
+  return dir;
+}
+
+/// 允许极小比例的像素差异（随机生成的示例密码、压缩包时间戳、相对日期文本等），
+/// 超过 0.2% 仍按失败处理。
+class _SmallDiffComparator extends LocalFileComparator {
+  _SmallDiffComparator(Uri testFile) : super(testFile);
+
+  @override
+  Future<bool> compare(Uint8List imageBytes, Uri golden) async {
+    final result = await GoldenFileComparator.compareLists(
+        imageBytes, await getGoldenBytes(golden));
+    if (result.passed || result.diffPercent <= 0.002) {
+      result.dispose();
+      return true;
+    }
+    final error = await generateFailureOutput(result, golden, basedir);
+    result.dispose();
+    throw FlutterError(error);
+  }
+}
+
 Future<AppStore> _seedStore(Directory tmp) async {
   PathProviderPlatform.instance = _FakePathProvider('${tmp.path}/support');
   final store = AppStore();
@@ -190,6 +218,8 @@ Future<AppStore> _seedStore(Directory tmp) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  goldenFileComparator =
+      _SmallDiffComparator(Uri.file('test/golden_test.dart'));
 
   setUpAll(() async {
     await _loadFont('Roboto', 'C:/Windows/Fonts/simhei.ttf');
@@ -201,7 +231,7 @@ void main() {
   });
 
   testWidgets('主界面截图（空库首次使用）', (tester) async {
-    final tmp = Directory.systemTemp.createTempSync('doc_vault_empty_');
+    final tmp = _fixedTemp('empty');
     addTearDown(() => tmp.deleteSync(recursive: true));
     tester.view.physicalSize = const Size(1980, 1380);
     tester.view.devicePixelRatio = 1.5;
@@ -217,7 +247,7 @@ void main() {
   });
 
   testWidgets('全部页面截图（带示例数据）', (tester) async {
-    final tmp = Directory.systemTemp.createTempSync('doc_vault_seed_');
+    final tmp = _fixedTemp('seed');
     addTearDown(() => tmp.deleteSync(recursive: true));
     tester.view.physicalSize = const Size(1980, 1380);
     tester.view.devicePixelRatio = 1.5;
@@ -263,10 +293,18 @@ void main() {
     await tester.tap(find.text('设置与备份').first);
     await tester.pumpAndSettle();
     await shot('08_settings');
+
+    // 滚动到「关于」：开源仓库地址与作者宣传信息
+    await tester.drag(find.byType(SingleChildScrollView).first, const Offset(0, -1400));
+    await tester.pumpAndSettle();
+    expect(find.text('github.com/dongweiq/doc-vault'), findsOneWidget);
+    expect(find.text('北漂小码哥'), findsOneWidget);
+    expect(find.text('shop.honghe.cool'), findsOneWidget);
+    await shot('08b_settings_about');
   });
 
   testWidgets('弹窗与密码库各状态截图', (tester) async {
-    final tmp = Directory.systemTemp.createTempSync('doc_vault_dialog_');
+    final tmp = _fixedTemp('dialog');
     addTearDown(() => tmp.deleteSync(recursive: true));
     tester.view.physicalSize = const Size(1980, 1380);
     tester.view.devicePixelRatio = 1.5;
@@ -319,7 +357,7 @@ void main() {
   });
 
   testWidgets('密码库首次创建页面截图', (tester) async {
-    final tmp = Directory.systemTemp.createTempSync('doc_vault_setup_');
+    final tmp = _fixedTemp('setup');
     addTearDown(() => tmp.deleteSync(recursive: true));
     tester.view.physicalSize = const Size(1980, 1380);
     tester.view.devicePixelRatio = 1.5;
@@ -337,7 +375,7 @@ void main() {
   });
 
   testWidgets('手机竖屏尺寸适配检查（390x844 逻辑像素）', (tester) async {
-    final tmp = Directory.systemTemp.createTempSync('doc_vault_mobile_');
+    final tmp = _fixedTemp('mobile');
     addTearDown(() => tmp.deleteSync(recursive: true));
     tester.view.physicalSize = const Size(780, 1688);
     tester.view.devicePixelRatio = 2.0;
@@ -412,7 +450,16 @@ void main() {
     await tester.pumpAndSettle();
     await shot('30_mobile_settings');
 
+    // 手机竖屏滚动到「关于作者」
+    await tester.drag(find.byType(SingleChildScrollView).first, const Offset(0, -1900));
+    await tester.pumpAndSettle();
+    expect(find.text('dongweiqqq'), findsOneWidget);
+    expect(find.text('小码哥北漂'), findsOneWidget);
+    await shot('30b_mobile_settings_about');
+
     // 手机上切换主题色：青碧 → 回到总览
+    await tester.ensureVisible(find.text('青碧'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('青碧').first);
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 4));
@@ -423,7 +470,7 @@ void main() {
   });
 
   testWidgets('主题色切换、持久化与多主题截图', (tester) async {
-    final tmp = Directory.systemTemp.createTempSync('doc_vault_theme_');
+    final tmp = _fixedTemp('theme');
     addTearDown(() => tmp.deleteSync(recursive: true));
     tester.view.physicalSize = const Size(1980, 1380);
     tester.view.devicePixelRatio = 1.5;
@@ -504,7 +551,7 @@ void main() {
   });
 
   testWidgets('新增证件与附件、材料包勾选和打包、提醒完成', (tester) async {
-    final tmp = Directory.systemTemp.createTempSync('doc_vault_flow_');
+    final tmp = _fixedTemp('flow');
     addTearDown(() => tmp.deleteSync(recursive: true));
     tester.view.physicalSize = const Size(1440, 1000);
     tester.view.devicePixelRatio = 1.0;
