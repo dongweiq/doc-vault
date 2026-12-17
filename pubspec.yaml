@@ -1,7 +1,7 @@
 name: doc_vault
 description: "证件与材料档案管家：离线证件库、材料包、密码库、提醒与应急卡。"
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.5.4

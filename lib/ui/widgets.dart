@@ -20,6 +20,31 @@ void toast(BuildContext context, String msg, {bool error = false}) {
   ));
 }
 
+class BrandMark extends StatelessWidget {
+  final double size;
+  const BrandMark({super.key, this.size = 38});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        gradient: AppColors.gradient,
+        borderRadius: BorderRadius.circular(size * 0.3),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withOpacity(0.32),
+            blurRadius: size * 0.32,
+            offset: Offset(0, size * 0.14),
+          ),
+        ],
+      ),
+      child: Icon(Icons.verified_user_rounded, color: Colors.white, size: size * 0.56),
+    );
+  }
+}
+
 class AppCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -40,7 +65,7 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(14);
+    final radius = BorderRadius.circular(18);
     Widget content = Container(
       padding: padding,
       decoration: BoxDecoration(
@@ -48,6 +73,26 @@ class AppCard extends StatelessWidget {
         gradient: gradient,
         borderRadius: radius,
         border: gradient == null ? Border.all(color: AppColors.line) : null,
+        boxShadow: gradient != null
+            ? [
+                BoxShadow(
+                  color: AppColors.primary.withOpacity(0.28),
+                  blurRadius: 24,
+                  offset: const Offset(0, 10),
+                ),
+              ]
+            : [
+                BoxShadow(
+                  color: const Color(0xFF12224A).withOpacity(0.045),
+                  blurRadius: 16,
+                  offset: const Offset(0, 5),
+                ),
+                BoxShadow(
+                  color: const Color(0xFF12224A).withOpacity(0.03),
+                  blurRadius: 2,
+                  offset: const Offset(0, 1),
+                ),
+              ],
       ),
       child: child,
     );
@@ -82,14 +127,36 @@ class PageHeader extends StatelessWidget {
     final titleBlock = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title,
-            style: const TextStyle(
-                fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.ink)),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Container(
+              width: 5,
+              height: 22,
+              decoration: BoxDecoration(
+                gradient: AppColors.gradient,
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(title,
+                  style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                      color: AppColors.ink)),
+            ),
+          ],
+        ),
         if (subtitle != null && subtitle!.isNotEmpty) ...[
-          const SizedBox(height: 6),
-          Text(subtitle!,
-              style: const TextStyle(
-                  fontSize: 13.5, color: AppColors.sub, height: 1.5)),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.only(left: 15),
+            child: Text(subtitle!,
+                style: const TextStyle(
+                    fontSize: 13.5, color: AppColors.sub, height: 1.55)),
+          ),
         ],
       ],
     );
@@ -442,7 +509,7 @@ class SectionHeader extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
               child: Text(trailing!,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w500,
                       color: AppColors.primary)),

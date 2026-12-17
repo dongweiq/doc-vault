@@ -185,7 +185,7 @@ class _VaultSetupViewState extends State<_VaultSetupView> {
                             color: AppColors.primarySoft,
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Icon(Icons.lock_outline,
+                          child: Icon(Icons.lock_outline,
                               color: AppColors.primary, size: 22),
                         ),
                         const SizedBox(width: 12),
@@ -296,8 +296,8 @@ class _BulletLine extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsets.only(top: 6),
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
           child: Icon(Icons.circle, size: 5, color: AppColors.primary),
         ),
         const SizedBox(width: 8),

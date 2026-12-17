@@ -4,6 +4,7 @@ import 'package:doc_vault/core/models.dart';
 import 'package:doc_vault/core/store.dart';
 import 'package:doc_vault/core/util.dart';
 import 'package:doc_vault/main.dart';
+import 'package:doc_vault/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -410,6 +411,96 @@ void main() {
     await tester.tap(find.byTooltip('设置与备份').first);
     await tester.pumpAndSettle();
     await shot('30_mobile_settings');
+
+    // 手机上切换主题色：青碧 → 回到总览
+    await tester.tap(find.text('青碧').first);
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(store.settings.theme, 'teal');
+    await nav('总览');
+    await shot('31_mobile_overview_teal');
+  });
+
+  testWidgets('主题色切换、持久化与多主题截图', (tester) async {
+    final tmp = Directory.systemTemp.createTempSync('doc_vault_theme_');
+    addTearDown(() => tmp.deleteSync(recursive: true));
+    tester.view.physicalSize = const Size(1980, 1380);
+    tester.view.devicePixelRatio = 1.5;
+    addTearDown(tester.view.reset);
+
+    final store = await _seedStore(tmp);
+    await tester.pumpWidget(DocVaultApp(store: store));
+    await tester.pumpAndSettle();
+
+    Future<void> shot(String name) async {
+      await tester.pumpAndSettle();
+      // 等提示条消失后再截图
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      await expectLater(
+          find.byType(MaterialApp), matchesGoldenFile('../screenshots/$name.png'));
+    }
+
+    // 进入设置页，默认靛蓝
+    await tester.tap(find.text('设置与备份').first);
+    await tester.pumpAndSettle();
+    expect(AppColors.palette.key, 'blue');
+    await shot('15_theme_settings');
+
+    Future<void> pickTheme(String name, String key) async {
+      await tester.ensureVisible(find.text(name));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(name));
+      await tester.pumpAndSettle();
+      expect(store.settings.theme, key);
+      expect(AppColors.palette.key, key);
+    }
+
+    Future<void> goOverview() async {
+      await tester.tap(find.text('总览').first);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> goSettings() async {
+      await tester.tap(find.text('设置与备份').first);
+      await tester.pumpAndSettle();
+    }
+
+    // 青碧
+    await pickTheme('青碧', 'teal');
+    await goOverview();
+    await shot('16_overview_teal');
+
+    // 玫瑰
+    await goSettings();
+    await pickTheme('玫瑰', 'rose');
+    await goOverview();
+    await shot('17_overview_rose');
+
+    // 紫藤
+    await goSettings();
+    await pickTheme('紫藤', 'violet');
+    await goOverview();
+    await shot('18_overview_violet');
+
+    // 琥珀
+    await goSettings();
+    await pickTheme('琥珀', 'amber');
+    await goOverview();
+    await shot('19_overview_amber');
+
+    // 石墨 + 确认写入 db.json，重新加载后仍是上次选的主题
+    await goSettings();
+    await pickTheme('石墨', 'slate');
+    final raw = File('${store.dataDirPath}/db.json').readAsStringSync();
+    expect(raw.contains('"theme": "slate"'), isTrue);
+    final reloaded = AppStore();
+    await reloaded.init();
+    expect(reloaded.settings.theme, 'slate');
+    expect(reloaded.settings.warnDays, store.settings.warnDays);
+    await goOverview();
+    await shot('19b_overview_slate');
   });
 
   testWidgets('新增证件与附件、材料包勾选和打包、提醒完成', (tester) async {

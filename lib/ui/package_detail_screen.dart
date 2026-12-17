@@ -129,7 +129,7 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.badge_outlined,
+                            Icon(Icons.badge_outlined,
                                 size: 19, color: AppColors.primary),
                             const SizedBox(width: 10),
                             Expanded(
@@ -149,7 +149,7 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
                               ),
                             ),
                             if (it.documentId == d.id)
-                              const Icon(Icons.check_circle,
+                              Icon(Icons.check_circle,
                                   size: 18, color: AppColors.primary),
                           ],
                         ),
@@ -472,7 +472,7 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('${(pkg.progress * 100).round()}%',
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 26,
                               fontWeight: FontWeight.w700,
                               color: AppColors.primary)),
@@ -637,11 +637,11 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.link, size: 13, color: AppColors.primary),
+                                  Icon(Icons.link, size: 13, color: AppColors.primary),
                                   const SizedBox(width: 4),
                                   Text(
                                     '关联：${doc.name}（$linkedFileCount 个附件）',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.w600,
                                         color: AppColors.primary),
@@ -651,8 +651,8 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
                                       it.documentId = null;
                                       await store.savePackage(pkg);
                                     },
-                                    child: const Padding(
-                                      padding: EdgeInsets.all(4),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(4),
                                       child: Icon(Icons.close,
                                           size: 14, color: AppColors.primary),
                                     ),

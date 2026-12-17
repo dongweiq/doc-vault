@@ -229,6 +229,12 @@ class AppStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> setTheme(String key) async {
+    db.settings.theme = key;
+    await saveDB();
+    notifyListeners();
+  }
+
   int get totalDocs => db.documents.length;
 
   List<DocItem> get expiringDocs {

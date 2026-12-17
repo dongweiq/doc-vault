@@ -10,6 +10,7 @@ import 'reminders_screen.dart';
 import 'settings_screen.dart';
 import 'theme.dart';
 import 'vault_screen.dart';
+import 'widgets.dart';
 
 class _NavItem {
   final IconData icon;
@@ -149,19 +150,11 @@ class _AppShellState extends State<AppShell> {
         titleSpacing: 0,
         title: Row(
           children: [
-            Container(
-              width: 30,
-              height: 30,
-              decoration: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(Icons.shield_outlined, size: 17, color: Colors.white),
-            ),
-            const SizedBox(width: 9),
+            const BrandMark(size: 28),
+            const SizedBox(width: 10),
             Text(_title,
                 style: const TextStyle(
-                    fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.ink)),
+                    fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.ink)),
           ],
         ),
         actions: [
@@ -220,27 +213,22 @@ class _Sidebar extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 24, 16, 20),
+          padding: const EdgeInsets.fromLTRB(20, 22, 16, 18),
           child: Row(
             children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: const Icon(Icons.shield_outlined, color: Colors.white, size: 21),
-              ),
-              const SizedBox(width: 11),
+              const BrandMark(size: 40),
+              const SizedBox(width: 12),
               const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('证件档案管家',
                         style: TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.ink)),
-                    SizedBox(height: 1),
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.2,
+                            color: AppColors.ink)),
+                    SizedBox(height: 2),
                     Text('离线 · 本地存储',
                         style: TextStyle(fontSize: 11.5, color: AppColors.sub)),
                   ],
@@ -249,9 +237,18 @@ class _Sidebar extends StatelessWidget {
             ],
           ),
         ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(22, 2, 16, 8),
+          child: Text('导航',
+              style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1.2,
+                  color: AppColors.faint)),
+        ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             children: [
               for (var i = 0; i < _navItems.length; i++)
                 _NavTile(
@@ -265,7 +262,7 @@ class _Sidebar extends StatelessWidget {
         ),
         const Divider(height: 1, color: AppColors.line),
         Padding(
-          padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
           child: _NavTile(
             item: const _NavItem(
                 Icons.settings_outlined, Icons.settings, '设置与备份'),
@@ -274,34 +271,49 @@ class _Sidebar extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 16),
           child: Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(11),
+            padding: const EdgeInsets.all(13),
             decoration: BoxDecoration(
-              color: AppColors.soft,
-              borderRadius: BorderRadius.circular(10),
+              gradient: AppColors.gradient,
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withOpacity(0.25),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
+                ),
+              ],
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.lock_outline, size: 15, color: AppColors.sub),
-                const SizedBox(width: 7),
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.18),
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  child: const Icon(Icons.lock_outline, size: 15, color: Colors.white),
+                ),
+                const SizedBox(width: 9),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text('数据只存在本机',
                           style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.sub)),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white)),
                       const SizedBox(height: 2),
-                      Text('不联网、不同步\nv1.0.0',
+                      Text('不联网、不同步 · v1.1.0',
                           style: TextStyle(
                               fontSize: 10.5,
-                              color: AppColors.faint,
-                              height: 1.45)),
+                              color: Colors.white.withOpacity(0.8),
+                              height: 1.4)),
                     ],
                   ),
                 ),
@@ -313,7 +325,7 @@ class _Sidebar extends StatelessWidget {
     );
     if (isDrawer) return body;
     return Container(
-      width: 226,
+      width: 238,
       decoration: const BoxDecoration(
         color: Colors.white,
         border: Border(right: BorderSide(color: AppColors.line)),
@@ -339,30 +351,39 @@ class _NavTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: 3),
       child: Material(
         color: selected ? AppColors.primarySoft : Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           child: Container(
-            height: 42,
+            height: 44,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
-                Icon(
-                  selected ? item.activeIcon : item.icon,
-                  size: 19,
-                  color: selected ? AppColors.primary : AppColors.sub,
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: selected ? AppColors.primary : Colors.transparent,
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  child: Icon(
+                    selected ? item.activeIcon : item.icon,
+                    size: 17,
+                    color: selected ? Colors.white : AppColors.sub,
+                  ),
                 ),
-                const SizedBox(width: 11),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     item.label,
                     style: TextStyle(
                       fontSize: 13.5,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       color: selected ? AppColors.primary : const Color(0xFF475569),
                     ),
                   ),
@@ -372,7 +393,7 @@ class _NavTile extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
                       color: AppColors.amberSoft,
-                      borderRadius: BorderRadius.circular(5),
+                      borderRadius: BorderRadius.circular(6),
                     ),
                     child: const Text('已锁',
                         style: TextStyle(

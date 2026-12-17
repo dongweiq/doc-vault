@@ -190,7 +190,7 @@ class _PackageCard extends StatelessWidget {
               Expanded(child: Text('已备 $done / $total 项',
                   style: const TextStyle(fontSize: 12.5, color: AppColors.sub))),
               Text('$pct%',
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
                       color: AppColors.primary)),

@@ -248,6 +248,42 @@ class _SettingsScreenState extends State<SettingsScreen> {
               subtitle: '数据完全放在本机，没有账号、没有云同步。备份和迁移都由你自己掌握。',
             ),
 
+            /* 外观 / 主题色 */
+            AppCard(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SectionHeader('主题色'),
+                  const SizedBox(height: 6),
+                  const Text(
+                    '挑一个顺眼的主题色，立即生效并自动记住。按钮、高亮、进度条和主视觉会整体换色。',
+                    style: TextStyle(fontSize: 12.5, color: AppColors.sub, height: 1.6),
+                  ),
+                  const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      for (final p in kAppPalettes)
+                        _ThemeSwatch(
+                          palette: p,
+                          selected: store.settings.theme == p.key,
+                          onTap: () async {
+                            if (store.settings.theme == p.key) return;
+                            await store.setTheme(p.key);
+                            if (context.mounted) {
+                              toast(context, '已切换主题色：${p.name}');
+                            }
+                          },
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+
             /* 数据目录 */
             AppCard(
               padding: const EdgeInsets.all(20),
@@ -266,26 +302,47 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            const Icon(Icons.folder_outlined, size: 18, color: AppColors.primary),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: SelectableText(
-                                store.dataDirPath,
-                                style: const TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.ink),
+                        LayoutBuilder(builder: (ctx, c) {
+                          final pathBlock = Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Icon(Icons.folder_outlined,
+                                    size: 18, color: AppColors.primary),
                               ),
-                            ),
-                            AppBadge(dirMode,
-                                fg: store.isPortable ? AppColors.green : AppColors.primary,
-                                bg: store.isPortable
-                                    ? AppColors.greenSoft
-                                    : AppColors.primarySoft),
-                          ],
-                        ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: SelectableText(
+                                  store.dataDirPath,
+                                  style: const TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.ink),
+                                ),
+                              ),
+                            ],
+                          );
+                          final badge = AppBadge(dirMode,
+                              fg: store.isPortable ? AppColors.green : AppColors.primary,
+                              bg: store.isPortable
+                                  ? AppColors.greenSoft
+                                  : AppColors.primarySoft);
+                          if (c.maxWidth < 430) {
+                            // 手机竖屏：徽标换到路径下方，路径不再被挤成很窄的一列
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [pathBlock, const SizedBox(height: 8), badge],
+                            );
+                          }
+                          return Row(
+                            children: [
+                              Expanded(child: pathBlock),
+                              const SizedBox(width: 8),
+                              badge,
+                            ],
+                          );
+                        }),
                         const SizedBox(height: 8),
                         Text(
                           '占用 ${fmtBytes(dataSize)} · ${store.documents.length} 件证件 · '
@@ -472,11 +529,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   const SectionHeader('关于'),
                   const SizedBox(height: 12),
-                  const Row(
+                  Row(
                     children: [
                       Icon(Icons.verified_user_outlined, size: 18, color: AppColors.primary),
-                      SizedBox(width: 8),
-                      Text('证件与材料档案管家  1.0.0',
+                      const SizedBox(width: 8),
+                      const Text('证件与材料档案管家  1.1.0',
                           style: TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w600,
@@ -494,6 +551,62 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ThemeSwatch extends StatelessWidget {
+  final AppPalette palette;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _ThemeSwatch({
+    required this.palette,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? palette.primarySoft : Colors.white,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected ? palette.primary : AppColors.line,
+              width: selected ? 1.6 : 1,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  gradient: palette.gradient,
+                  shape: BoxShape.circle,
+                ),
+                child: selected
+                    ? const Icon(Icons.check_rounded, size: 17, color: Colors.white)
+                    : null,
+              ),
+              const SizedBox(width: 9),
+              Text(palette.name,
+                  style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      color: selected ? palette.primaryDark : AppColors.ink)),
+            ],
+          ),
         ),
       ),
     );

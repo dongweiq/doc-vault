@@ -311,6 +311,16 @@ void main() {
       expect(db.emergency.name, '');
       expect(db.emergency.contacts, isEmpty);
       expect(db.settings.warnDays, 30);
+      expect(db.settings.theme, 'blue'); // 旧数据没有 theme 字段时回落到默认靛蓝
+    });
+
+    test('设置项 theme 字段序列化', () {
+      final s = AppSettings(warnDays: 60, theme: 'rose');
+      final back = AppSettings.fromJson(jsonDecode(jsonEncode(s.toJson())));
+      expect(back.warnDays, 60);
+      expect(back.theme, 'rose');
+      expect(AppSettings.fromJson({'theme': 'teal'}).toJson(),
+          {'warnDays': 30, 'theme': 'teal'});
     });
   });
 

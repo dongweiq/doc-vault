@@ -341,10 +341,14 @@ class EmergencyCard {
 
 class AppSettings {
   int warnDays;
-  AppSettings({this.warnDays = 30});
-  factory AppSettings.fromJson(Map<String, dynamic>? j) =>
-      AppSettings(warnDays: (j?['warnDays'] as num?)?.toInt() ?? 30);
-  Map<String, dynamic> toJson() => {'warnDays': warnDays};
+
+  /// 主题色 key（对应 kAppPalettes），旧数据没有该字段时使用默认靛蓝。
+  String theme;
+  AppSettings({this.warnDays = 30, this.theme = 'blue'});
+  factory AppSettings.fromJson(Map<String, dynamic>? j) => AppSettings(
+      warnDays: (j?['warnDays'] as num?)?.toInt() ?? 30,
+      theme: (j?['theme'] ?? 'blue').toString());
+  Map<String, dynamic> toJson() => {'warnDays': warnDays, 'theme': theme};
 }
 
 class VaultDB {

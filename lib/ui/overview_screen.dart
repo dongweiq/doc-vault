@@ -37,20 +37,21 @@ class OverviewScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          PageHeader(
+          _HeroHeader(
             title: '${greetingByHour()}，今天也从容一点',
             subtitle:
                 '${now.year}年${now.month}月${now.day}日 ${weekdayCn(now)} · 证件、有效期和待办材料，一眼看清。',
             actions: [
-              OutlinedButton.icon(
-                onPressed: () => showTemplateDialog(context, store, onOpenPackage),
-                icon: const Icon(Icons.inventory_2_outlined, size: 17),
-                label: const Text('新建材料包'),
+              _HeroButton(
+                icon: Icons.inventory_2_outlined,
+                label: '新建材料包',
+                onTap: () => showTemplateDialog(context, store, onOpenPackage),
               ),
-              FilledButton.icon(
-                onPressed: () => showDocumentDialog(context, store),
-                icon: const Icon(Icons.add, size: 18),
-                label: const Text('新增证件'),
+              _HeroButton(
+                icon: Icons.add,
+                label: '新增证件',
+                primary: true,
+                onTap: () => showDocumentDialog(context, store),
               ),
             ],
           ),
@@ -70,8 +71,9 @@ class OverviewScreen extends StatelessWidget {
                 label: '在库证件',
                 value: '${store.documents.length}',
                 unit: '件',
-                fg: AppColors.primary,
-                bg: AppColors.primarySoft,
+                fg: Colors.white,
+                bg: AppColors.primary,
+                highlight: true,
                 onTap: () => onNavigate(1),
               ),
               _StatCard(
@@ -396,6 +398,165 @@ class OverviewScreen extends StatelessWidget {
   }
 }
 
+class _HeroHeader extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final List<Widget> actions;
+
+  const _HeroHeader({required this.title, required this.subtitle, required this.actions});
+
+  @override
+  Widget build(BuildContext context) {
+    final textBlock = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.16),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.lock_outline, size: 13, color: Colors.white),
+              SizedBox(width: 5),
+              Text('离线 · 只存在本机',
+                  style: TextStyle(
+                      fontSize: 11.5, fontWeight: FontWeight.w600, color: Colors.white)),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        Text(title,
+            style: const TextStyle(
+                fontSize: 25,
+                height: 1.25,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.3,
+                color: Colors.white)),
+        const SizedBox(height: 8),
+        Text(subtitle,
+            style: TextStyle(
+                fontSize: 13, height: 1.55, color: Colors.white.withOpacity(0.82))),
+      ],
+    );
+    return Container(
+      margin: const EdgeInsets.only(bottom: 18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withOpacity(0.3),
+            blurRadius: 26,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(22),
+        child: Container(
+          decoration: BoxDecoration(gradient: AppColors.gradient),
+          child: Stack(
+            children: [
+              Positioned(
+                right: -46,
+                top: -60,
+                child: Container(
+                  width: 190,
+                  height: 190,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.09),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+              Positioned(
+                right: 70,
+                bottom: -70,
+                child: Container(
+                  width: 140,
+                  height: 140,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.07),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
+                child: LayoutBuilder(builder: (ctx, c) {
+                  final actionsWrap =
+                      Wrap(spacing: 10, runSpacing: 10, children: actions);
+                  if (c.maxWidth >= 640) {
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(child: textBlock),
+                        const SizedBox(width: 20),
+                        actionsWrap,
+                      ],
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [textBlock, const SizedBox(height: 16), actionsWrap],
+                  );
+                }),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HeroButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool primary;
+
+  const _HeroButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.primary = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = primary ? AppColors.palette.primaryDark : Colors.white;
+    return Material(
+      color: primary ? Colors.white : Colors.white.withOpacity(0.16),
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          height: 42,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: primary ? null : Border.all(color: Colors.white.withOpacity(0.28)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 17, color: fg),
+              const SizedBox(width: 7),
+              Text(label,
+                  style: TextStyle(
+                      fontSize: 13.5, fontWeight: FontWeight.w700, color: fg)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _StatCard extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -403,6 +564,7 @@ class _StatCard extends StatelessWidget {
   final String unit;
   final Color fg;
   final Color bg;
+  final bool highlight;
   final VoidCallback onTap;
 
   const _StatCard({
@@ -413,25 +575,36 @@ class _StatCard extends StatelessWidget {
     required this.fg,
     required this.bg,
     required this.onTap,
+    this.highlight = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return AppCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 16, 14, 16),
       child: Row(
         children: [
           Container(
-            width: 42,
-            height: 42,
+            width: 46,
+            height: 46,
             decoration: BoxDecoration(
-              color: bg,
-              borderRadius: BorderRadius.circular(11),
+              color: highlight ? null : bg,
+              gradient: highlight ? AppColors.gradient : null,
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: highlight
+                  ? [
+                      BoxShadow(
+                        color: AppColors.primary.withOpacity(0.3),
+                        blurRadius: 12,
+                        offset: const Offset(0, 5),
+                      ),
+                    ]
+                  : null,
             ),
-            child: Icon(icon, size: 21, color: fg),
+            child: Icon(icon, size: 22, color: fg),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 13),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -440,19 +613,19 @@ class _StatCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                        fontSize: 12, color: AppColors.sub, fontWeight: FontWeight.w500)),
-                const SizedBox(height: 2),
+                        fontSize: 12.5, color: AppColors.sub, fontWeight: FontWeight.w500)),
+                const SizedBox(height: 3),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Text(value,
                         style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w700,
+                            fontSize: 27,
+                            fontWeight: FontWeight.w800,
                             color: AppColors.ink,
-                            height: 1.15)),
-                    const SizedBox(width: 4),
+                            height: 1.1)),
+                    const SizedBox(width: 5),
                     Flexible(
                       child: Text(unit,
                           maxLines: 1,
